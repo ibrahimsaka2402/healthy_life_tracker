@@ -12,15 +12,20 @@ dependencies:
   flutter:
     sdk: flutter
 
+  flutter_dotenv: ^5.1.0
   cupertino_icons: ^1.0.8
-  image_picker: ^1.0.7   # ya da sen hangi versiyonu eklediysen, onu kullan
+  image_picker: ^1.0.7
   shared_preferences: ^2.1.1
+  http: ^1.2.2
+  video_player: ^2.5.0
+  chewie: ^1.6.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
   flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - .env

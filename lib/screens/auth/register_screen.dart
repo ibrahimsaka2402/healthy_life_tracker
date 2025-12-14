@@ -105,11 +105,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               backgroundImage: _avatar == null
                                   ? null
                                   : FileImage(File(_avatar!.path)),
+                              backgroundColor: Colors.grey.shade400,
                               child: _avatar == null
                                   ? const Icon(Icons.add_a_photo,
                                       size: 36, color: Colors.white)
                                   : null,
-                              backgroundColor: Colors.grey.shade400,
                             ),
                           ),
                         ),
