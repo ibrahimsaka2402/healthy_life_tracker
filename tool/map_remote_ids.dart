@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 String _normalize(String s) =>
     s.toLowerCase().replaceAll(RegExp(r"[^a-z0-9]"), '');
 
+// ignore: unused_element
 Future<Map<String, String>> _fetchRemoteLookup(
     String baseUrl, String apiKey, String apiHost) async {
   // Not used: kept for compatibility
@@ -86,9 +87,9 @@ void main(List<String> args) async {
           final body = json.decode(resp.body);
           List data = [];
           if (body is Map && body['success'] == true && body['data'] is List) {
-            data = body['data'] as List;
+            data = body['data'];
           } else if (body is List) {
-            data = body as List;
+            data = body;
           }
           final key = _normalize(localName);
           for (final e in data) {
@@ -130,9 +131,9 @@ void main(List<String> args) async {
           final body = json.decode(resp.body);
           List data = [];
           if (body is Map && body['success'] == true && body['data'] is List) {
-            data = body['data'] as List;
+            data = body['data'];
           } else if (body is List) {
-            data = body as List;
+            data = body;
           }
           if (data.isNotEmpty) {
             final e = data.first as Map;
