@@ -14,7 +14,7 @@ class WorkoutCategoryScreen extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            childAspectRatio: 1.1,
+            childAspectRatio: 0.75,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12),
         itemCount: category.items.length,
@@ -22,7 +22,7 @@ class WorkoutCategoryScreen extends StatelessWidget {
           final item = category.items[index];
           return GestureDetector(
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => WorkoutItemScreen(item: item))),
+                builder: (_) => WorkoutItemScreen(exercise: item))),
             child: Card(
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
@@ -33,10 +33,16 @@ class WorkoutCategoryScreen extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius:
                           const BorderRadius.vertical(top: Radius.circular(12)),
-                      child: Image.network(item.imageUrl,
-                          fit: BoxFit.cover,
+                      child: Container(
+                        color: Colors.white,
+                        alignment: Alignment.center,
+                        child: Image.network(
+                          item.imageUrl,
+                          fit: BoxFit.contain,
                           errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.image_not_supported)),
+                              const Icon(Icons.image_not_supported),
+                        ),
+                      ),
                     ),
                   ),
                   Padding(

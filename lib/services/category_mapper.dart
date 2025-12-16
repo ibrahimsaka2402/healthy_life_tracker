@@ -51,7 +51,7 @@ class CategoryMapper {
     for (final kw in _keywords.keys) {
       if (name.contains(kw)) return _categoryForId(_keywords[kw]!);
     }
-    final fallback = (item.description ?? '').toLowerCase();
+    final fallback = item.description.toLowerCase();
     for (final id in _meta.keys) {
       if (fallback.contains(id)) return _categoryForId(id);
     }

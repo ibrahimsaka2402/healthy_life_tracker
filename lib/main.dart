@@ -4,8 +4,8 @@ import 'screens/home_screen.dart';
 import 'screens/camera_screen.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth/login_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'food_analyze_test.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +54,7 @@ class _MainShellState extends State<MainShell> {
 
   final List<Widget> _pages = const [
     HomeScreen(),
-    CameraScreen(),
+    FoodAnalyzeTest(),
     AccountScreen(),
   ];
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/nutrition_data.dart';
 import 'nutrition_category_screen.dart';
-import 'usda_search_screen.dart';
 
 class NutritionScreen extends StatelessWidget {
   const NutritionScreen({super.key});
@@ -12,13 +11,8 @@ class NutritionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Nutrition'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const UsdaSearchScreen())),
-          )
-        ],
+        // Search removed — USDA integration disabled.
+        actions: [],
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(12),

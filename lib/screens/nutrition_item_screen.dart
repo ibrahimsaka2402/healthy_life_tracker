@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/nutrition_data.dart';
-import '../services/usda_service.dart';
 
 class NutritionItemScreen extends StatefulWidget {
   final FoodItem item;
@@ -12,38 +11,18 @@ class NutritionItemScreen extends StatefulWidget {
 }
 
 class _NutritionItemScreenState extends State<NutritionItemScreen> {
-  bool _loading = false;
   FoodItem? _detailedItem;
 
-  bool _hasNutrients(FoodNutrients n) =>
-      n.caloriesKcal != 0 || n.proteinG != 0 || n.carbsG != 0 || n.fatG != 0;
+  // nutrient helper removed — nutrition UI simplified
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.item.fdcId != null) {
-      _fetchDetails(widget.item.fdcId!);
-    }
-  }
-
-  Future<void> _fetchDetails(int fdcId) async {
-    setState(() => _loading = true);
-    try {
-      final details = await USDAService().getFoodDetails(fdcId);
-      if (!mounted) return;
-      setState(() => _detailedItem = details);
-    } catch (e) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to load nutrition details: $e')));
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
+  // USDA detail fetch removed — detailed nutrition lookups are disabled in
+  // this build. The screen will display the provided `FoodItem` as-is.
 
   @override
   Widget build(BuildContext context) {
     final display = _detailedItem ?? widget.item;
+
+    // Simplified nutrition view — only description is shown below an empty photo.
 
     return Scaffold(
       appBar: AppBar(title: Text(display.name)),
@@ -52,47 +31,78 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (display.imageUrl.isNotEmpty)
-              Image.network(display.imageUrl,
-                  height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-            const SizedBox(height: 12),
-            Text(display.name,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            if (_loading)
-              const Center(child: CircularProgressIndicator())
-            else if (_hasNutrients(display.nutrients))
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _nutrientChip(
-                      'Calories', '${display.nutrients.caloriesKcal} kcal'),
-                  _nutrientChip('Protein', '${display.nutrients.proteinG} g'),
-                  _nutrientChip('Carbs', '${display.nutrients.carbsG} g'),
-                  _nutrientChip('Fat', '${display.nutrients.fatG} g'),
-                ],
-              )
-            else
-              const Text('Nutrition facts not loaded yet.'),
-            const SizedBox(height: 12),
-            Text(display.description.isEmpty
-                ? 'No description yet.'
-                : display.description),
+            // Empty photo placeholder (user requested blank photo area)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                height: 200,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: const Center(child: SizedBox.shrink()),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Only show Description below the empty photo area
+            _sectionCard(
+              title: 'Description',
+              icon: Icons.description_outlined,
+              child: Text(
+                display.description.isEmpty
+                    ? 'No description available.'
+                    : display.description,
+                style: const TextStyle(height: 1.45),
+              ),
+            ),
+            const SizedBox(height: 18),
           ],
         ),
       ),
     );
   }
 
-  Widget _nutrientChip(String label, String value) => Column(
+  Widget _sectionCard(
+      {required String title, required IconData icon, required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold))
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                    color: Colors.red[50], shape: BoxShape.circle),
+                child: Icon(icon, color: Colors.redAccent, size: 18),
+              ),
+              const SizedBox(width: 12),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          child
         ],
-      );
+      ),
+    );
+  }
+
+  // Removed unused nutrition helpers to simplify the screen.
+  // If you want these features back, we can reintroduce them.
 }
