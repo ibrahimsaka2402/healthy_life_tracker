@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'auth_service.dart'; // ✅ AYNI KLASÖR
 import 'register_screen.dart';
-import '../../main.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,28 +12,28 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final AuthService _auth = AuthService();
+
+  bool _loading = false;
+
+  void _show(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) return;
+    setState(() => _loading = true);
 
-    final prefs = await SharedPreferences.getInstance();
-    final storedEmail = prefs.getString('email') ?? '';
-    final storedPassword = prefs.getString('password') ?? '';
-
-    if (_email.text == storedEmail &&
-        _password.text == storedPassword &&
-        storedEmail.isNotEmpty) {
-      await prefs.setBool('isLoggedIn', true);
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainShell()));
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Invalid credentials')));
+    try {
+      await _auth.login(
+        email: _email.text,
+        password: _password.text,
+      );
+    } on FirebaseAuthException catch (e) {
+      _show(_auth.errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -45,91 +46,47 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFB2FEFA), Color(0xFF0ED2F7)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: width > 600 ? 500 : width),
-              child: Card(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                elevation: 12,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 8),
-                        const Icon(Icons.fitness_center,
-                            size: 64, color: Colors.teal),
-                        const SizedBox(height: 8),
-                        const Center(
-                            child: Text('Welcome back',
-                                style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold))),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _email,
-                          decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.email),
-                              labelText: 'Email'),
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (v) => (v == null || v.isEmpty)
-                              ? 'Enter your email'
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _password,
-                          decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.lock),
-                              labelText: 'Password'),
-                          obscureText: true,
-                          validator: (v) => (v == null || v.isEmpty)
-                              ? 'Enter password'
-                              : null,
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _login,
-                          style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14)),
-                          child: const Text('Login'),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('Don\'t have an account? '),
-                            TextButton(
-                              onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen())),
-                              child: const Text('Register'),
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
+      body: Center(
+        child: Card(
+          margin: const EdgeInsets.all(20),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.favorite, size: 48),
+                const SizedBox(height: 10),
+                const Text('Login'),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email'),
                 ),
-              ),
+                TextField(
+                  controller: _password,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: _loading ? null : _login,
+                  child: Text(_loading ? 'Loading...' : 'Login'),
+                ),
+                TextButton(
+                  onPressed: _loading
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const RegisterScreen(),
+                            ),
+                          );
+                        },
+                  child: const Text('Register'),
+                ),
+              ],
             ),
           ),
         ),

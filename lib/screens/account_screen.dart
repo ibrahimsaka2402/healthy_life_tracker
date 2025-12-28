@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'auth/login_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -17,18 +17,32 @@ class _AccountScreenState extends State<AccountScreen> {
   final _lastName = TextEditingController();
   final _age = TextEditingController();
   final _email = TextEditingController();
-  final _password = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
 
   XFile? _avatar;
   final ImagePicker _picker = ImagePicker();
 
+  @override
+  void initState() {
+    super.initState();
+    _loadStoredProfile();
+    _loadFirebaseEmail();
+  }
+
+  void _loadFirebaseEmail() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user?.email != null) {
+      _email.text = user!.email!;
+    }
+  }
+
   Future<void> _pickAvatar() async {
     final XFile? file = await _picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 80,
     );
+    if (!mounted) return;
     if (file != null) setState(() => _avatar = file);
   }
 
@@ -40,33 +54,23 @@ class _AccountScreenState extends State<AccountScreen> {
     await prefs.setString('email', _email.text);
     await prefs.setString('height', _height.text);
     await prefs.setString('weight', _weight.text);
-    if (_avatar != null) await prefs.setString('avatarPath', _avatar!.path);
+
+    if (_avatar != null) {
+      await prefs.setString('avatarPath', _avatar!.path);
+    }
+
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Profile saved (local)')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Profile saved (local)')),
+    );
+
+    // Ekrandaki isim anlık güncellensin diye
+    setState(() {});
   }
 
   Future<void> _logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', false);
-    if (!mounted) return;
-    // Navigate to login and remove back stack
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
-  }
-
-  @override
-  void dispose() {
-    _firstName.dispose();
-    _lastName.dispose();
-    _age.dispose();
-    _email.dispose();
-    _password.dispose();
-    _height.dispose();
-    _weight.dispose();
-    super.dispose();
+    await FirebaseAuth.instance.signOut();
+    // ✅ AuthGate otomatik LoginScreen'e döndürecek.
   }
 
   Future<void> _loadStoredProfile() async {
@@ -84,7 +88,8 @@ class _AccountScreenState extends State<AccountScreen> {
       if (fn != null) _firstName.text = fn;
       if (ln != null) _lastName.text = ln;
       if (age != null) _age.text = age;
-      if (email != null) _email.text = email;
+      if (email != null && _email.text.isEmpty)
+        _email.text = email; // Firebase yoksa
       if (height != null) _height.text = height;
       if (weight != null) _weight.text = weight;
       if (avatarPath != null) _avatar = XFile(avatarPath);
@@ -92,11 +97,23 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    _age.dispose();
+    _email.dispose();
+    _height.dispose();
+    _weight.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final themeColor = Colors.teal.shade300;
 
-    // Load stored profile into controllers (one-time)
-    _loadStoredProfile();
+    final displayName =
+        '${_firstName.text.isEmpty ? 'User' : _firstName.text} ${_lastName.text}'
+            .trim();
 
     return Scaffold(
       backgroundColor: Colors.teal.shade50,
@@ -129,7 +146,7 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              '${_firstName.text.isEmpty ? 'User' : _firstName.text} ${_lastName.text}',
+              displayName,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -137,6 +154,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
             const SizedBox(height: 24),
+
             _LabeledField(controller: _firstName, label: 'First Name'),
             _LabeledField(controller: _lastName, label: 'Last Name'),
             _LabeledField(
@@ -144,16 +162,15 @@ class _AccountScreenState extends State<AccountScreen> {
               label: 'Age',
               keyboardType: TextInputType.number,
             ),
+
+            // Email Firebase'den geliyor - istersen editable yaparız
             _LabeledField(
               controller: _email,
               label: 'Email',
               keyboardType: TextInputType.emailAddress,
+              enabled: false,
             ),
-            _LabeledField(
-              controller: _password,
-              label: 'Password',
-              obscureText: true,
-            ),
+
             _LabeledField(
               controller: _height,
               label: 'Height (cm)',
@@ -164,15 +181,15 @@ class _AccountScreenState extends State<AccountScreen> {
               label: 'Weight (kg)',
               keyboardType: TextInputType.number,
             ),
+
             const SizedBox(height: 16),
             const Divider(),
+
             ListTile(
               leading: Icon(Icons.settings, color: themeColor),
               title: const Text('Settings'),
               subtitle: const Text('Notification, language, theme'),
-              onTap: () {
-                // Navigate to settings screen when available
-              },
+              onTap: () {},
             ),
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.red),
@@ -191,12 +208,14 @@ class _LabeledField extends StatelessWidget {
   final String label;
   final bool obscureText;
   final TextInputType? keyboardType;
+  final bool enabled;
 
   const _LabeledField({
     required this.controller,
     required this.label,
     this.obscureText = false,
     this.keyboardType,
+    this.enabled = true,
   });
 
   @override
@@ -207,6 +226,7 @@ class _LabeledField extends StatelessWidget {
         controller: controller,
         obscureText: obscureText,
         keyboardType: keyboardType,
+        enabled: enabled,
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

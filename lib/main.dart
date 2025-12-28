@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import 'firebase_options.dart';
+import 'auth/auth_gate.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/account_screen.dart';
-import 'screens/auth/login_screen.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'food_analyze_test.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await dotenv.load(fileName: ".env");
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const HealthyLifeTrackerApp());
 }
 
 class HealthyLifeTrackerApp extends StatelessWidget {
   const HealthyLifeTrackerApp({super.key});
-
-  Future<bool> _checkLoggedIn() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('isLoggedIn') ?? false;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,21 +30,12 @@ class HealthyLifeTrackerApp extends StatelessWidget {
       title: 'Healthy Life Tracker',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true),
-      home: FutureBuilder<bool>(
-        future: _checkLoggedIn(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Scaffold(
-                body: Center(child: CircularProgressIndicator()));
-          }
-          final loggedIn = snapshot.data ?? false;
-          return loggedIn ? const MainShell() : const LoginScreen();
-        },
-      ),
+      home: const AuthGate(),
     );
   }
 }
 
+// ✅ AuthGate burayı gösterecek (login olunca)
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 

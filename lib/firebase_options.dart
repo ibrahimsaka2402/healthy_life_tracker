@@ -46,6 +46,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '549314038522',
     projectId: 'mobileprogramming-ea83a',
     authDomain: 'mobileprogramming-ea83a.firebaseapp.com',
+    databaseURL: 'https://mobileprogramming-ea83a-default-rtdb.firebaseio.com',
     storageBucket: 'mobileprogramming-ea83a.firebasestorage.app',
     measurementId: 'G-0WTGXJZ9K2',
   );
@@ -55,6 +56,7 @@ class DefaultFirebaseOptions {
     appId: '1:549314038522:android:430aa67623825abc2e9743',
     messagingSenderId: '549314038522',
     projectId: 'mobileprogramming-ea83a',
+    databaseURL: 'https://mobileprogramming-ea83a-default-rtdb.firebaseio.com',
     storageBucket: 'mobileprogramming-ea83a.firebasestorage.app',
   );
 
@@ -63,6 +65,7 @@ class DefaultFirebaseOptions {
     appId: '1:549314038522:ios:36943485122a1a632e9743',
     messagingSenderId: '549314038522',
     projectId: 'mobileprogramming-ea83a',
+    databaseURL: 'https://mobileprogramming-ea83a-default-rtdb.firebaseio.com',
     storageBucket: 'mobileprogramming-ea83a.firebasestorage.app',
     iosBundleId: 'com.example.healthyLifeTracker',
   );
@@ -72,6 +75,7 @@ class DefaultFirebaseOptions {
     appId: '1:549314038522:ios:36943485122a1a632e9743',
     messagingSenderId: '549314038522',
     projectId: 'mobileprogramming-ea83a',
+    databaseURL: 'https://mobileprogramming-ea83a-default-rtdb.firebaseio.com',
     storageBucket: 'mobileprogramming-ea83a.firebasestorage.app',
     iosBundleId: 'com.example.healthyLifeTracker',
   );
@@ -82,6 +86,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '549314038522',
     projectId: 'mobileprogramming-ea83a',
     authDomain: 'mobileprogramming-ea83a.firebaseapp.com',
+    databaseURL: 'https://mobileprogramming-ea83a-default-rtdb.firebaseio.com',
     storageBucket: 'mobileprogramming-ea83a.firebasestorage.app',
     measurementId: 'G-HBZVHDMPW7',
   );

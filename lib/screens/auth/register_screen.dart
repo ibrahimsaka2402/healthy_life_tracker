@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../main.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/daily_progress_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,200 +10,116 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _firstName = TextEditingController();
-  final _lastName = TextEditingController();
-  final _age = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _height = TextEditingController();
-  final _weight = TextEditingController();
+  final _fullName = TextEditingController();
+  final _weightKg = TextEditingController(); // ✅ kilo
 
-  XFile? _avatar;
-  final _picker = ImagePicker();
+  bool _loading = false;
 
-  Future<void> _pickAvatar() async {
-    final XFile? file =
-        await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
-    if (file != null) setState(() => _avatar = file);
+  void _show(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  String _friendlyAuthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'email-already-in-use':
+        return 'Email zaten kayıtlı.';
+      case 'invalid-email':
+        return 'Email formatı yanlış.';
+      case 'weak-password':
+        return 'Zayıf şifre. Daha güçlü bir şifre dene.';
+      case 'operation-not-allowed':
+        return 'Email/Password auth kapalı olabilir (Firebase Console).';
+      default:
+        return e.message ?? 'Kayıt sırasında hata oluştu.';
+    }
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    final email = _email.text.trim();
+    final pass = _password.text;
+    final fullName = _fullName.text.trim();
+    final weight = double.tryParse(_weightKg.text.trim().replaceAll(',', '.'));
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('firstName', _firstName.text);
-    await prefs.setString('lastName', _lastName.text);
-    await prefs.setString('age', _age.text);
-    await prefs.setString('email', _email.text);
-    await prefs.setString('password', _password.text);
-    await prefs.setString('height', _height.text);
-    await prefs.setString('weight', _weight.text);
-    if (_avatar != null) await prefs.setString('avatarPath', _avatar!.path);
-    await prefs.setBool('isLoggedIn', true);
+    if (email.isEmpty || pass.isEmpty) {
+      _show('Email ve şifre boş olamaz.');
+      return;
+    }
+    if (weight == null || weight <= 0) {
+      _show('Kilo doğru değil. Örn: 75');
+      return;
+    }
 
-    if (!mounted) return;
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => const MainShell()));
+    setState(() => _loading = true);
+    try {
+      // 1) Firebase Auth kullanıcı oluştur
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: pass,
+      );
+
+      // 2) DisplayName (opsiyonel)
+      await cred.user?.updateDisplayName(fullName);
+
+      // 3) Firestore profile/main içine weightKg yaz
+      final service = DailyProgressService();
+      await service.setUserWeightKg(weight);
+
+      if (!mounted) return;
+      _show('Kayıt başarılı! Giriş ekranına dön.');
+      Navigator.pop(context); // Login'e dön
+    } on FirebaseAuthException catch (e) {
+      _show(_friendlyAuthError(e));
+    } catch (e) {
+      _show('Beklenmeyen hata: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
   void dispose() {
-    _firstName.dispose();
-    _lastName.dispose();
-    _age.dispose();
     _email.dispose();
     _password.dispose();
-    _height.dispose();
-    _weight.dispose();
+    _fullName.dispose();
+    _weightKg.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFFFE29A), Color(0xFFFF7E6B)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: width > 700 ? 640 : width),
-              child: Card(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                elevation: 12,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Center(
-                            child: Text('Create account',
-                                style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold))),
-                        const SizedBox(height: 12),
-                        Center(
-                          child: GestureDetector(
-                            onTap: _pickAvatar,
-                            child: CircleAvatar(
-                              radius: 44,
-                              backgroundImage: _avatar == null
-                                  ? null
-                                  : FileImage(File(_avatar!.path)),
-                              backgroundColor: Colors.grey.shade400,
-                              child: _avatar == null
-                                  ? const Icon(Icons.add_a_photo,
-                                      size: 36, color: Colors.white)
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextFormField(
-                                controller: _firstName,
-                                decoration: const InputDecoration(
-                                    prefixIcon: Icon(Icons.person),
-                                    labelText: 'First name'),
-                                validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Required'
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: TextFormField(
-                                controller: _lastName,
-                                decoration: const InputDecoration(
-                                    labelText: 'Last name'),
-                                validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Required'
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                            controller: _age,
-                            decoration: const InputDecoration(
-                                prefixIcon: Icon(Icons.cake), labelText: 'Age'),
-                            keyboardType: TextInputType.number),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                            controller: _email,
-                            decoration: const InputDecoration(
-                                prefixIcon: Icon(Icons.email),
-                                labelText: 'Email'),
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (v) =>
-                                (v == null || v.isEmpty) ? 'Required' : null),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                            controller: _password,
-                            decoration: const InputDecoration(
-                                prefixIcon: Icon(Icons.lock),
-                                labelText: 'Password'),
-                            obscureText: true,
-                            validator: (v) =>
-                                (v == null || v.isEmpty) ? 'Required' : null),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                                child: TextFormField(
-                                    controller: _height,
-                                    decoration: const InputDecoration(
-                                        labelText: 'Height (cm)'),
-                                    keyboardType: TextInputType.number)),
-                            const SizedBox(width: 12),
-                            Expanded(
-                                child: TextFormField(
-                                    controller: _weight,
-                                    decoration: const InputDecoration(
-                                        labelText: 'Weight (kg)'),
-                                    keyboardType: TextInputType.number)),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        FilledButton(
-                          onPressed: _register,
-                          style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14)),
-                          child: const Text('Create account'),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('Already have an account? '),
-                            TextButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: const Text('Login'))
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+      appBar: AppBar(title: const Text('Register')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: _fullName,
+              decoration: const InputDecoration(labelText: 'Ad Soyad'),
             ),
-          ),
+            TextField(
+              controller: _email,
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
+            ),
+            TextField(
+              controller: _password,
+              decoration: const InputDecoration(labelText: 'Password'),
+              obscureText: true,
+            ),
+            TextField(
+              controller: _weightKg,
+              decoration: const InputDecoration(labelText: 'Kilo (kg)'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _loading ? null : _register,
+              child: Text(_loading ? 'Creating...' : 'Create Account'),
+            ),
+          ],
         ),
       ),
     );
