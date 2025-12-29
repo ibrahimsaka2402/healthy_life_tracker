@@ -36,3 +36,14 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/nutrition/image/Beverages.png
+    - assets/nutrition/image/Diary and Eggs.jpg
+    - assets/nutrition/image/fats and oils.png
+    - assets/nutrition/image/Fish and Seafood.jpg
+    - assets/nutrition/image/fruits.png
+    - assets/nutrition/image/grains and cerals.jpg
+    - assets/nutrition/image/legumes.jpg
+    - assets/nutrition/image/meats and poultry.png
+    - assets/nutrition/image/nuts and seeds.png
+    - assets/nutrition/image/snack and sweets.png
+    - assets/nutrition/image/vegetables.png

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'nutrition_screen.dart';
+
+import 'nutrition_category_screen.dart';
 import 'workout_screen.dart';
 import 'community_screen.dart';
 import 'daily_progress_screen.dart';
@@ -26,7 +27,7 @@ class HomeScreen extends StatelessWidget {
               title: 'Nutrition',
               color: Colors.green.shade400,
               icon: Icons.restaurant,
-              onTap: () => _open(context, const NutritionScreen()),
+              onTap: () => _open(context, const NutritionCategoryScreen()),
             ),
             _SectionCard(
               title: 'Workout',

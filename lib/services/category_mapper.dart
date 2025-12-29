@@ -56,12 +56,30 @@ class CategoryMapper {
       if (fallback.contains(id)) return _categoryForId(id);
     }
     return const NutritionCategory(
-        id: 'other', emoji: '❓', name: 'Other', items: const []);
+        id: 'other', emoji: '❓', name: 'Other', items: const [], imageUrl: '');
   }
 
   static NutritionCategory _categoryForId(String id) {
     final m = _meta[id]!;
+    // Varsayılan imageUrl eşlemesi (id'ye göre)
+    final imageMap = {
+      'meat': 'assets/nutrition/image/meats and poultry.png',
+      'fish': 'assets/nutrition/image/Fish and Seafood.jpg',
+      'dairy': 'assets/nutrition/image/Diary and Eggs.jpg',
+      'vegetables': 'assets/nutrition/image/vegetables.png',
+      'fruits': 'assets/nutrition/image/fruits.png',
+      'grains': 'assets/nutrition/image/grains and cerals.jpg',
+      'legumes': 'assets/nutrition/image/legumes.jpg',
+      'nuts': 'assets/nutrition/image/nuts and seeds.png',
+      'fats': 'assets/nutrition/image/fats and oils.png',
+      'sweets': 'assets/nutrition/image/snack and sweets.png',
+      'beverages': 'assets/nutrition/image/Beverages.png',
+    };
     return NutritionCategory(
-        id: id, emoji: m['emoji']!, name: m['name']!, items: const []);
+        id: id,
+        emoji: m['emoji']!,
+        name: m['name']!,
+        items: const [],
+        imageUrl: imageMap[id] ?? '');
   }
 }

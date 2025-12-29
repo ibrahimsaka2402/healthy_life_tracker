@@ -442,7 +442,7 @@ class _WorkoutItemScreenState extends State<WorkoutItemScreen> {
                                               ? '0.0 min'
                                               : '${minutes.toStringAsFixed(2)} min',
                                           Icons.schedule,
-                                          color: Colors.blue),
+                                          color: Colors.orange),
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -450,14 +450,14 @@ class _WorkoutItemScreenState extends State<WorkoutItemScreen> {
                                           'Est. kcal',
                                           '${kcal.toStringAsFixed(1)} kcal',
                                           Icons.local_fire_department,
-                                          color: Colors.deepOrange),
+                                          color: Colors.orange),
                                     ),
                                   ],
                                 );
                               })
                             ],
                           ),
-                          accent: Colors.deepOrange,
+                          accent: Colors.orange,
                         ),
                         const SizedBox(height: 12),
                         _decoratedSection(

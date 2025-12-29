@@ -43,7 +43,7 @@ class CachedNutritionEntry {
 
 class NutritionCache {
   // İstersen 7 gün yap. Ben 3 gün öneriyorum.
-  static const Duration ttl = Duration(days: 3);
+  static const Duration ttl = Duration(days: 3650);
 
   static String _keyForFood(String foodId) => "nutri_cache_v1_$foodId";
 
