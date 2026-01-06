@@ -1,0 +1,60 @@
+name: healthy_life_tracker
+description: A new Flutter project.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI / Utils
+  cosmos: 0.5.2
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.3
+  image_picker:  ^1.1.2
+  video_player: ^2.8.6
+
+  shared_preferences: ^2.2.3
+  flutter_dotenv: ^5.1.0
+  http: ^1.2.2
+
+  # 🔥 FIREBASE (ASIL OLAY)
+  firebase_core: 3.15.2
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.6.0
+  firebase_storage: ^12.4.10
+  
+  flutter_image_compress: ^2.3.0
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
+    - assets/nutrition/image/Beverages.png
+    - assets/nutrition/image/Diary and Eggs.jpg
+    - assets/nutrition/image/fats and oils.png
+    - assets/nutrition/image/Fish and Seafood.jpg
+    - assets/nutrition/image/fruits.png
+    - assets/nutrition/image/grains and cerals.jpg
+    - assets/nutrition/image/legumes.jpg
+    - assets/nutrition/image/meats and poultry.png
+    - assets/nutrition/image/nuts and seeds.png
+    - assets/nutrition/image/snack and sweets.png
+    - assets/nutrition/image/vegetables.png
+    - assets/workout/image/chest exercise.png
+    - assets/workout/image/back exercise.png
+    - assets/workout/image/leg exercise.png
+    - assets/workout/image/shoulder exercise.png
+    - assets/workout/image/arm exercise.png
+    - assets/workout/image/core abs exercise.png
+    - assets/workout/image/cardio exercise.png
+    - assets/workout/image/full body exercise.png

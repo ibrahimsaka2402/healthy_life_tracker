@@ -29,7 +29,36 @@ class HealthyLifeTrackerApp extends StatelessWidget {
     return MaterialApp(
       title: 'Healthy Life Tracker',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue.shade700,
+          primary: Colors.blue.shade700,
+          secondary: Colors.blue.shade400,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF121212), // Açık gri
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.blue.shade700,
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.blue.shade700,
+            foregroundColor: Colors.white,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: Colors.blue.shade700, width: 2),
+          ),
+        ),
+      ),
       home: const AuthGate(),
     );
   }
@@ -68,7 +97,7 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(
             icon: Icon(Icons.camera_alt_outlined),
             selectedIcon: Icon(Icons.camera_alt),
-            label: 'Camera',
+            label: 'Food Analyze',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

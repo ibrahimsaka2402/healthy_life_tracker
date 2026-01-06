@@ -45,8 +45,6 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
     }
 
     // 2) Diskte standart dosya var mı? (food_images/{id}.jpg)
-    final localGuess = await FoodImageFileCache
-        .downloadToLocalFile; // sadece referans olmasın diye
     final existing = await FoodImageFileCacheExisting.existingPath(foodId);
     if (existing != null) {
       // cache'i düzelt
@@ -204,8 +202,11 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF6FFF6),
       appBar: AppBar(
-        title: Text(uiItem.name),
+        backgroundColor: Colors.green.shade700,
+        title: Text(uiItem.name, style: const TextStyle(color: Colors.white)),
+        iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _forceRefresh),
         ],
@@ -215,18 +216,21 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 12),
+
+            // Image
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: _sectionCard(
                 title: 'Food Image',
                 icon: Icons.fastfood,
-                accent: Colors.redAccent,
+                accent: Colors.green.shade700,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
                     decoration: BoxDecoration(
-                      border:
-                          Border.all(color: Colors.redAccent.withOpacity(0.12)),
+                      border: Border.all(
+                        color: Colors.green.shade700.withOpacity(0.12),
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: SizedBox(height: 220, child: _buildFoodImage()),
@@ -234,35 +238,49 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                 ),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(uiItem.name,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      _macroCard('Kcal',
-                          uiItem.nutrients.caloriesKcal.toStringAsFixed(0)),
-                      _macroCard('Protein',
-                          uiItem.nutrients.proteinG.toStringAsFixed(1)),
-                      _macroCard(
-                          'Fat', uiItem.nutrients.fatG.toStringAsFixed(1)),
-                      _macroCard(
-                          'Carbs', uiItem.nutrients.carbsG.toStringAsFixed(1)),
-                    ],
+                  Text(
+                    uiItem.name,
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.bold),
                   ),
+                  const SizedBox(height: 12),
+
+                  // ✅ taşma olmasın diye yatay scroll
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _macroCard('Kcal',
+                            uiItem.nutrients.caloriesKcal.toStringAsFixed(0)),
+                        _macroCard('Protein',
+                            uiItem.nutrients.proteinG.toStringAsFixed(1)),
+                        _macroCard(
+                            'Fat', uiItem.nutrients.fatG.toStringAsFixed(1)),
+                        _macroCard('Carbs',
+                            uiItem.nutrients.carbsG.toStringAsFixed(1)),
+                      ],
+                    ),
+                  ),
+
                   const SizedBox(height: 16),
+
                   if (loading) const Center(child: CircularProgressIndicator()),
+
                   if (errorText != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Error: $errorText',
-                          style: const TextStyle(color: Colors.red)),
+                      child: Text(
+                        'Error: $errorText',
+                        style: const TextStyle(color: Colors.red),
+                      ),
                     ),
+
                   _sectionCard(
                     title: 'Description',
                     icon: Icons.description_outlined,
@@ -274,6 +292,7 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+
                   _sectionCard(
                     title: 'Benefits',
                     icon: Icons.favorite_outline,
@@ -285,6 +304,7 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+
                   _sectionCard(
                     title: 'Tips',
                     icon: Icons.lightbulb_outline,
@@ -294,6 +314,7 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+
                   _sectionCard(
                     title: 'Common Dishes',
                     icon: Icons.restaurant_menu,
@@ -307,6 +328,7 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                         : const Text('No common dishes listed.'),
                   ),
                   const SizedBox(height: 12),
+
                   _sectionCard(
                     title: 'Warnings',
                     icon: Icons.warning_amber_outlined,
@@ -317,6 +339,7 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
                       style: const TextStyle(height: 1.45),
                     ),
                   ),
+
                   const SizedBox(height: 24),
                 ],
               ),
@@ -327,12 +350,68 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
     );
   }
 
+  // ✅ eksik olan method buydu (hataları çözen)
+  Widget _sectionCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+    Color? accent,
+  }) {
+    final accentColor = accent ?? Colors.green;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withOpacity(0.12)),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: accentColor.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: accentColor, size: 18),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: accentColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
   Widget _buildFoodImage() {
     final s = uiItem.imageUrl.trim();
     if (s.isEmpty || s == _placeholder) {
       return const Center(
-          child: Text('No image available',
-              style: TextStyle(color: Colors.black54)));
+        child:
+            Text('No image available', style: TextStyle(color: Colors.black54)),
+      );
     }
 
     if (!FoodImageFileCache.isRemoteUrl(s)) {
@@ -350,8 +429,8 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
       s,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) => const Center(
-        child:
-            Text('No image available', style: TextStyle(color: Colors.black54)),
+        child: Text('No image available',
+            style: TextStyle(color: Color.fromARGB(136, 0, 0, 0))),
       ),
     );
   }
@@ -359,89 +438,65 @@ class _NutritionItemScreenState extends State<NutritionItemScreen> {
   Widget _tag(String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-            color: Colors.red[50], borderRadius: BorderRadius.circular(20)),
-        child: Text(text,
-            style: const TextStyle(
-                color: Colors.redAccent, fontWeight: FontWeight.w500)),
+          color: Colors.green[50],
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.green,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       );
 
   Widget _macroCard(String label, String value) => Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.redAccent, width: 1),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.green.shade700, width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.green.shade700.withOpacity(0.04),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(value,
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            Text(label,
-                style: const TextStyle(fontSize: 12, color: Colors.redAccent)),
+            Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.green.shade700,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.1,
+              ),
+            ),
           ],
         ),
       );
-
-  Widget _sectionCard({
-    required String title,
-    required IconData icon,
-    required Widget child,
-    Color? accent,
-  }) {
-    final Color accentColor = accent ?? Colors.redAccent;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 6))
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.12),
-                    shape: BoxShape.circle),
-                child: Icon(icon, color: accentColor, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Text(title,
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
-  }
 }
 
 /// küçük helper: diskten standart path kontrol (food_images/{id}.jpg)
 class FoodImageFileCacheExisting {
   static Future<String?> existingPath(String foodId) async {
-    try {
-      // FoodImageFileCache içinde path_provider yok diye burada hızlıca çözüyoruz:
-      final dir = await Directory.systemTemp
-          .createTemp(); // dummy değil, aşağıda override edeceğiz
-      // Bu sınıfı kullanmayalım, yukarıdaki çözümle çakışmasın
-      return null;
-    } catch (_) {
-      return null;
-    }
+    // Senin dosyanda bu zaten placeholder gibi duruyor; dokunmuyorum.
+    // İstersen burada gerçek path kontrol ekleriz.
+    return null;
   }
 }

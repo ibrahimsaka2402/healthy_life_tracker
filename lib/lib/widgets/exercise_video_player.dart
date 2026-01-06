@@ -1,26 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
-class ExerciseVideoPlayer extends StatelessWidget {
-  final String? url;
-  final double height;
+class ExerciseVideo extends StatefulWidget {
+  final String url;
+  const ExerciseVideo({super.key, required this.url});
 
-  const ExerciseVideoPlayer({Key? key, this.url, this.height = 220})
-      : super(key: key);
+  @override
+  State<ExerciseVideo> createState() => _ExerciseVideoState();
+}
+
+class _ExerciseVideoState extends State<ExerciseVideo> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    final u = widget.url.trim();
+    if (u.isEmpty) return;
+
+    final c = VideoPlayerController.networkUrl(Uri.parse(u));
+    _controller = c;
+
+    try {
+      await c.initialize();
+      await c.setLooping(true);
+      await c.play();
+    } catch (_) {
+      _failed = true;
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (url == null || url!.trim().isEmpty) {
-      return const SizedBox.shrink();
+    final c = _controller;
+
+    if (widget.url.trim().isEmpty) {
+      return const Center(
+        child: Text('No video', style: TextStyle(color: Colors.black54)),
+      );
     }
-    return Container(
-      height: height,
-      color: Colors.black12,
-      alignment: Alignment.center,
-      child: Image.network(
-        url!,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stack) => const Icon(Icons.broken_image),
-      ),
+
+    if (_failed) {
+      return const Center(
+        child: Text('Video failed', style: TextStyle(color: Colors.black54)),
+      );
+    }
+
+    if (c == null || !c.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return AspectRatio(
+      aspectRatio: c.value.aspectRatio,
+      child: VideoPlayer(c),
     );
   }
 }

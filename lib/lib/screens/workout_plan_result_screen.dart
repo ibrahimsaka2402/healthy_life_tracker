@@ -57,7 +57,7 @@ class WorkoutPlanResultScreen extends StatelessWidget {
                       title: Text(e.name),
                       subtitle: Text(
                         "MET: ${e.met} • Minutes: ${e.minutes.toStringAsFixed(0)}"
-                        "${(e.sets != null && e.reps != null) ? " • ${e.sets}x${e.reps}" : ""}",
+                        "${(e.sets > 0 && e.reps > 0) ? " • ${e.sets}x${e.reps}" : ""}",
                       ),
                     ),
                   )),

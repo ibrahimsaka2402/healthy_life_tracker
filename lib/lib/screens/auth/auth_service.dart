@@ -36,6 +36,8 @@ class AuthService {
         return 'Kullanıcı yok';
       case 'wrong-password':
         return 'Şifre yanlış';
+      case 'invalid-credential':
+        return 'Email veya şifre yanlış';
       case 'email-already-in-use':
         return 'Email zaten kayıtlı';
       case 'weak-password':
@@ -43,7 +45,7 @@ class AuthService {
       case 'invalid-email':
         return 'Email formatı hatalı';
       case 'network-request-failed':
-        return 'İnternet bağlantısı yok';
+        return 'Ağ hatası: İnternet/VPN/Firewall kontrol et';
       default:
         return e.message ?? 'Bilinmeyen hata';
     }

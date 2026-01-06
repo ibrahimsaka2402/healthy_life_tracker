@@ -41,7 +41,7 @@ class NutritionCategoryScreen extends StatelessWidget {
             ),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              height: 160,
+              height: 210, // Yüksekliği artırıldı
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: [
@@ -97,8 +97,8 @@ class _NutritionCategoryDetailScreenState
     extends State<NutritionCategoryDetailScreen> {
   Future<String?> _diskImageIfExists(String foodId) async {
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final path = '${dir.path}/food_images/$foodId.jpg';
+      final path =
+          '${(await getApplicationDocumentsDirectory()).path}/food_images/$foodId.jpg';
       final f = File(path);
       return await f.exists() ? path : null;
     } catch (_) {
